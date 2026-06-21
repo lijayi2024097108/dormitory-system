@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}数据统计{% endblock %}
+{% block content %}
+
+<h2 class="page-title"><i class="bi bi-graph-up text-primary"></i> 数据统计分析</h2>
+<p class="page-subtitle mb-4">楼栋入住率、通行量趋势、报警分类等多维度统计数据</p>
+
+<!-- 各楼栋入住率 -->
+<div class="card table-card mb-4">
+    <div class="card-header bg-white"><h6 class="mb-0"><i class="bi bi-building"></i> 各楼栋入住率</h6></div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for b in building_occ %}
+            <div class="col-md-6 col-lg-3">
+                <div class="border rounded p-3">
+                    <strong>{{ b.b_name }}</strong>
+                    <div class="progress mt-2 mb-1" style="height:10px">
+                        {% set pct = (b.rate or 0)|float|int %}
+                        {% if pct > 100 %}{% set pct = 100 %}{% endif %}
+                        <div class="progress-bar {{ 'bg-success' if pct < 80 else 'bg-warning' if pct < 95 else 'bg-danger' }}"
+                             style="width:{{ pct }}%"></div>
+                    </div>
+                    <small class="text-muted">{{ b.occupied }}/{{ b.total_cap }} 人 ({{ [b.rate|int, 100]|min if b.rate else 0 }}%)</small>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- 每日通行量趋势 -->
+    <div class="col-lg-7">
+        <div class="card table-card">
+            <div class="card-header bg-white"><h6 class="mb-0"><i class="bi bi-activity"></i> 每日通行量趋势（近14天）</h6></div>
+            <div class="card-body">
+                <div style="overflow-x:auto">
+                    <table class="table table-sm table-borderless mb-0">
+                        <thead><tr>
+                            <th>日期</th><th>总通行量</th><th>进入</th><th>外出</th><th>趋势</th>
+                        </tr></thead>
+                        <tbody>
+                        {% set max_cnt = daily_trend|map(attribute='cnt')|list|max|default(1) %}
+                        {% for d in daily_trend %}
+                        <tr>
+                            <td><small>{{ d.day }}</small></td>
+                            <td><strong>{{ d.cnt }}</strong></td>
+                            <td><span class="text-success">{{ d.in_count }}</span></td>
+                            <td><span class="text-warning">{{ d.out_count }}</span></td>
+                            <td>
+                                <div class="progress" style="height:4px;width:100px">
+                                    <div class="progress-bar bg-primary" style="width:{{ (d.cnt/max_cnt*100)|int }}%"></div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">暂无数据</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 报警分类统计 -->
+    <div class="col-lg-5">
+        <div class="card table-card">
+            <div class="card-header bg-white"><h6 class="mb-0"><i class="bi bi-exclamation-triangle text-danger"></i> 报警分类统计</h6></div>
+            <div class="card-body">
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>报警类型</th><th>级别</th><th>次数</th></tr></thead>
+                    <tbody>
+                    {% for a in alarm_stats %}
+                    <tr>
+                        <td>{{ a.a_type }}</td>
+                        <td>
+                            {% if a.a_level == 1 %}<span class="badge bg-warning text-dark">低</span>
+                            {% elif a.a_level == 2 %}<span class="badge text-white" style="background:#fd7e14">中</span>
+                            {% else %}<span class="badge bg-danger">高</span>
+                            {% endif %}
+                        </td>
+                        <td><strong>{{ a.cnt }}</strong></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="text-center text-muted">暂无报警数据</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 设备通行量 -->
+        <div class="card table-card mt-4">
+            <div class="card-header bg-white"><h6 class="mb-0"><i class="bi bi-cpu"></i> 设备通行量TOP5（近7天）</h6></div>
+            <div class="card-body">
+                <table class="table table-sm table-hover mb-0">
+                    <thead><tr><th>设备</th><th>通行次数</th></tr></thead>
+                    <tbody>
+                    {% set max_traf = device_traffic|map(attribute='cnt')|list|max|default(1) %}
+                    {% for d in device_traffic[:5] %}
+                    <tr>
+                        <td><small>{{ d.d_name }}</small></td>
+                        <td>
+                            <strong>{{ d.cnt }}</strong>
+                            <div class="progress mt-1" style="height:3px">
+                                <div class="progress-bar bg-info" style="width:{{ (d.cnt/max_traf*100)|int }}%"></div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="2" class="text-center text-muted">暂无数据</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

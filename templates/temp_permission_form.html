@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if action=='edit' else '添加' }}临时权限{% endblock %}
+{% block content %}
+
+<div class="mb-3"><a href="{{ url_for('temp_permission_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回</a></div>
+<h2 class="page-title"><i class="bi bi-{{ 'pencil' if action=='edit' else 'plus-circle' }} text-warning"></i>
+    {{ '编辑临时权限' if action=='edit' else '添加临时权限' }}</h2>
+<p class="page-subtitle mb-4">{{ '修改临时通行权限配置' if action=='edit' else '为特定人员授予临时门禁通行权限' }}</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">权限编号 <span class="text-danger">*</span></label>
+                <input type="text" name="p_id" class="form-control" required
+                       value="{{ perm.p_id if perm else '' }}" {{ 'readonly' if action=='edit' }}>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">授权人员编号 <span class="text-danger">*</span></label>
+                <input type="text" name="u_id" class="form-control" required value="{{ perm.u_id if perm else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">人员类型 <span class="text-danger">*</span></label>
+                <select name="u_type" class="form-select" required>
+                    <option value="student" {{ 'selected' if perm and perm.u_type=='student' }}>学生</option>
+                    <option value="visitor" {{ 'selected' if perm and perm.u_type=='visitor' }}>访客</option>
+                    <option value="admin" {{ 'selected' if perm and perm.u_type=='admin' }}>宿管</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">授权设备 <span class="text-danger">*</span></label>
+                <select name="d_id" class="form-select" required>
+                    {% for d in devices %}
+                    <option value="{{ d.d_id }}" {{ 'selected' if perm and perm.d_id==d.d_id }}>{{ d.d_name }} ({{ d.d_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">审批宿管 <span class="text-danger">*</span></label>
+                <select name="st_id" class="form-select" required>
+                    {% for a in admins %}
+                    <option value="{{ a.st_id }}" {{ 'selected' if perm and perm.st_id==a.st_id }}>{{ a.st_name }} ({{ a.st_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">生效时间 <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="p_starttime" class="form-control" required
+                       value="{{ perm.p_starttime if perm else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">失效时间 <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="p_endtime" class="form-control" required
+                       value="{{ perm.p_endtime if perm else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">权限状态</label>
+                <select name="p_status" class="form-select">
+                    <option value="1" {{ 'selected' if perm and perm.p_status==1 }}>有效</option>
+                    <option value="0" {{ 'selected' if perm and perm.p_status==0 }}>失效</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-warning"><i class="bi bi-check-lg"></i> {{ '保存' if action=='edit' else '授予权限' }}</button>
+                <a href="{{ url_for('temp_permission_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

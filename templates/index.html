@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}系统首页 - 宿舍门禁管理系统{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-4">
+    <div>
+        <h2 class="page-title">📊 系统首页</h2>
+        <p class="page-subtitle">宿舍门禁管理数据总览</p>
+    </div>
+    <a href="{{ url_for('access_record_add') }}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> 模拟刷卡通行
+    </a>
+</div>
+
+<!-- 统计卡片 -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">在校学生</small>
+                    <div class="big-number text-primary">{{ stats.student_count }}</div>
+                </div>
+                <div class="icon-circle bg-primary bg-opacity-10 text-primary"><i class="bi bi-people-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">宿舍房间</small>
+                    <div class="big-number text-success">{{ stats.dormitory_total }}</div>
+                </div>
+                <div class="icon-circle bg-success bg-opacity-10 text-success"><i class="bi bi-door-open-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">今日通行</small>
+                    <div class="big-number text-info">{{ stats.access_today }}</div>
+                </div>
+                <div class="icon-circle bg-info bg-opacity-10 text-info"><i class="bi bi-arrow-left-right"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">待处理报警</small>
+                    <div class="big-number text-danger">{{ stats.alarm_pending }}</div>
+                </div>
+                <div class="icon-circle bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">在线设备</small>
+                    <div class="big-number text-primary">{{ stats.device_online }}</div>
+                </div>
+                <div class="icon-circle bg-primary bg-opacity-10 text-primary"><i class="bi bi-cpu-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">今日访客</small>
+                    <div class="big-number text-warning">{{ stats.visitor_today }}</div>
+                </div>
+                <div class="icon-circle bg-warning bg-opacity-10 text-warning"><i class="bi bi-person-plus-fill"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">启用楼栋</small>
+                    <div class="big-number text-success">{{ stats.building_count }}</div>
+                </div>
+                <div class="icon-circle bg-success bg-opacity-10 text-success"><i class="bi bi-building"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-md-6">
+        <div class="card card-stat p-3">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <small class="text-muted">在住总人数</small>
+                    <div class="big-number text-secondary">{{ stats.total_occupied }}</div>
+                </div>
+                <div class="icon-circle bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-bar-chart-fill"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 最近通行 + 未处理报警 + 当前访客 -->
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card table-card">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-clock-history text-primary"></i> 最近通行记录</h6>
+                <a href="{{ url_for('access_record_list') }}" class="btn btn-sm btn-outline-primary">查看全部</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr>
+                        <th>人员编号</th><th>类型</th><th>进出</th><th>时间</th><th>设备</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for r in recent %}
+                    <tr>
+                        <td><strong>{{ r.u_id }}</strong></td>
+                        <td><span class="badge bg-secondary">{{ r.u_type }}</span></td>
+                        <td><span class="badge {{ 'bg-success' if r.rec_inout=='进' else 'bg-warning' }}">{{ r.rec_inout }}</span></td>
+                        <td><small>{{ r.rec_time }}</small></td>
+                        <td><small>{{ r.d_id }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">暂无通行记录</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card table-card mb-3">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-exclamation-triangle text-danger"></i> 未处理报警</h6>
+                <a href="{{ url_for('alarm_list') }}" class="btn btn-sm btn-outline-danger">查看全部</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr>
+                        <th>ID</th><th>设备</th><th>类型</th><th>级别</th><th>时间</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for a in alarms %}
+                    <tr>
+                        <td>{{ a.a_id }}</td>
+                        <td>{{ a.d_id }}</td>
+                        <td><span class="badge bg-danger">{{ a.a_type }}</span></td>
+                        <td>
+                            {% if a.a_level == 1 %}<span class="badge bg-warning text-dark">低</span>
+                            {% elif a.a_level == 2 %}<span class="badge bg-orange" style="background:#fd7e14">中</span>
+                            {% else %}<span class="badge bg-danger">高</span>
+                            {% endif %}
+                        </td>
+                        <td><small>{{ a.a_time }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">✅ 无未处理报警</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0"><i class="bi bi-person-plus text-info"></i> 当前在访客人</h6>
+                <a href="{{ url_for('visitor_list') }}" class="btn btn-sm btn-outline-info">查看全部</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead class="table-light"><tr>
+                        <th>访客</th><th>被访学生</th><th>事由</th><th>进入时间</th>
+                    </tr></thead>
+                    <tbody>
+                    {% for v in visitors %}
+                    <tr>
+                        <td><strong>{{ v.v_name }}</strong></td>
+                        <td>{{ v.s_id }}</td>
+                        <td><small>{{ v.v_purpose[:12] }}{% if v.v_purpose|length > 12 %}...{% endif %}</small></td>
+                        <td><small>{{ v.v_intime }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">无当前在访客人</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

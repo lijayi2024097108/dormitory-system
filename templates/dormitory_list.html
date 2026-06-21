@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}宿舍房间管理{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-door-open-fill text-success"></i> 宿舍房间管理</h2>
+        <p class="page-subtitle">管理所有宿舍房间信息，共 {{ pg.total }} 条记录</p>
+    </div>
+    <a href="{{ url_for('dormitory_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 添加房间</a>
+</div>
+
+<div class="card table-card">
+    <div class="card-body pb-0">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="搜索房间编号、楼栋..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">搜索</button>
+                <a href="{{ url_for('dormitory_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>房间编号</th><th>楼栋</th><th>房间号</th><th>房型</th><th>楼层</th><th>容量</th><th>入住率</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            {% for d in pg.rows %}
+            <tr>
+                <td><strong>{{ d.r_id }}</strong></td>
+                <td>{{ d.b_name or d.b_id }}</td>
+                <td>{{ d.r_num }}</td>
+                <td><span class="badge bg-secondary">{{ d.r_type }}</span></td>
+                <td>{{ d.r_floor }}层</td>
+                <td>{{ d.r_now }}/{{ d.r_max }}</td>
+                <td>
+                    <div class="progress" style="height:6px;width:80px">
+                        {% set pct = (d.r_now/d.r_max*100)|int if d.r_max else 0 %}
+                    {% if pct > 100 %}{% set pct = 100 %}{% endif %}
+                    <div class="progress-bar {{ 'bg-danger' if pct >= 95 else 'bg-warning' if pct >= 85 else 'bg-success' }}"
+                             style="width:{{ pct }}%"></div>
+                    </div>
+                    <small class="text-muted">{{ pct }}%</small>
+                </td>
+                <td>
+                    {% if d.r_status == 1 %}<span class="status-badge bg-success bg-opacity-10 text-success">正常</span>
+                    {% else %}<span class="status-badge bg-danger bg-opacity-10 text-danger">停用</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('dormitory_edit', r_id=d.r_id) }}" class="btn btn-sm btn-outline-primary btn-action">编辑</a>
+                    <form action="{{ url_for('dormitory_delete', r_id=d.r_id) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('确定删除房间 {{ d.r_id }} 吗？')">
+                        <button class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">暂无宿舍数据</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}门禁设备管理{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-cpu text-primary"></i> 门禁设备管理</h2>
+        <p class="page-subtitle">管理所有门禁设备和读卡器，共 {{ pg.total }} 条记录</p>
+    </div>
+    <a href="{{ url_for('device_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 添加设备</a>
+</div>
+
+<div class="card table-card">
+    <div class="card-body pb-0">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="搜索设备名称、位置、楼栋..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">搜索</button>
+                <a href="{{ url_for('device_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>设备编号</th><th>设备名称</th><th>所属楼栋</th><th>安装位置</th><th>设备类型</th><th>安装时间</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            {% for d in pg.rows %}
+            <tr>
+                <td><strong>{{ d.d_id }}</strong></td>
+                <td>{{ d.d_name }}</td>
+                <td>{{ d.b_name or d.b_id }}</td>
+                <td>{{ d.d_location }}</td>
+                <td><span class="badge bg-info">{{ d.d_type }}</span></td>
+                <td><small>{{ d.d_installtime }}</small></td>
+                <td>
+                    {% if d.d_status == 1 %}<span class="status-badge bg-success bg-opacity-10 text-success">正常</span>
+                    {% else %}<span class="status-badge bg-danger bg-opacity-10 text-danger">故障</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('device_edit', d_id=d.d_id) }}" class="btn btn-sm btn-outline-primary btn-action">编辑</a>
+                    <form action="{{ url_for('device_delete', d_id=d.d_id) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('确定删除设备 {{ d.d_name }} 吗？')">
+                        <button class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="8" class="text-center text-muted py-4">暂无设备数据</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if action=='edit' else '添加' }}房间{% endblock %}
+{% block content %}
+
+<div class="mb-3"><a href="{{ url_for('dormitory_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回列表</a></div>
+<h2 class="page-title"><i class="bi bi-{{ 'pencil' if action=='edit' else 'plus-circle' }} text-success"></i>
+    {{ '编辑宿舍房间' if action=='edit' else '添加新房间' }}</h2>
+<p class="page-subtitle mb-4">{{ '修改房间信息和配置' if action=='edit' else '录入新的宿舍房间' }}</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">房间编号 <span class="text-danger">*</span></label>
+                <input type="text" name="r_id" class="form-control" required
+                       value="{{ room.r_id if room else '' }}" {{ 'readonly' if action=='edit' }}>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">所属楼栋 <span class="text-danger">*</span></label>
+                <select name="b_id" class="form-select" required>
+                    <option value="">-- 请选择楼栋 --</option>
+                    {% for b in buildings %}
+                    <option value="{{ b.b_id }}" {{ 'selected' if room and room.b_id==b.b_id }}>{{ b.b_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">房间号 <span class="text-danger">*</span></label>
+                <input type="text" name="r_num" class="form-control" required value="{{ room.r_num if room else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">房型 <span class="text-danger">*</span></label>
+                <select name="r_type" class="form-select" required>
+                    {% for t in ['单人间','双人间','四人间','六人间','八人间'] %}
+                    <option value="{{ t }}" {{ 'selected' if room and room.r_type==t }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">最大容量 <span class="text-danger">*</span></label>
+                <input type="number" name="r_max" class="form-control" required min="1" max="20" value="{{ room.r_max if room else 4 }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">楼层 <span class="text-danger">*</span></label>
+                <input type="number" name="r_floor" class="form-control" required min="1" max="50" value="{{ room.r_floor if room else 1 }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">状态</label>
+                <select name="r_status" class="form-select">
+                    <option value="1" {{ 'selected' if room and room.r_status==1 }}>正常</option>
+                    <option value="0" {{ 'selected' if room and room.r_status==0 }}>停用</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ '保存' if action=='edit' else '添加' }}</button>
+                <a href="{{ url_for('dormitory_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

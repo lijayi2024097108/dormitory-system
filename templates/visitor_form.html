@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if action=='edit' else '登记' }}访客{% endblock %}
+{% block content %}
+
+<div class="mb-3"><a href="{{ url_for('visitor_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回</a></div>
+<h2 class="page-title"><i class="bi bi-{{ 'pencil' if action=='edit' else 'plus-circle' }} text-warning"></i>
+    {{ '编辑访客信息' if action=='edit' else '登记新访客' }}</h2>
+<p class="page-subtitle mb-4">{{ '修改访客登记信息' if action=='edit' else '为新访客办理入楼登记' }}</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">访客编号 <span class="text-danger">*</span></label>
+                <input type="text" name="v_id" class="form-control" required
+                       value="{{ visitor.v_id if visitor else '' }}" {{ 'readonly' if action=='edit' }}>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">访客姓名 <span class="text-danger">*</span></label>
+                <input type="text" name="v_name" class="form-control" required value="{{ visitor.v_name if visitor else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">联系电话 <span class="text-danger">*</span></label>
+                <input type="text" name="v_phone" class="form-control" required maxlength="11" value="{{ visitor.v_phone if visitor else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">身份证号</label>
+                <input type="text" name="v_idcard" class="form-control" maxlength="18" value="{{ visitor.v_idcard if visitor else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">被访学生 <span class="text-danger">*</span></label>
+                <select name="s_id" class="form-select" required>
+                    <option value="">-- 请选择 --</option>
+                    {% for s in students %}
+                    <option value="{{ s.s_id }}" {{ 'selected' if visitor and visitor.s_id==s.s_id }}>{{ s.s_name }} ({{ s.s_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-12">
+                <label class="form-label">来访事由 <span class="text-danger">*</span></label>
+                <textarea name="v_purpose" class="form-control" rows="2" required>{{ visitor.v_purpose if visitor else '' }}</textarea>
+            </div>
+            {% if action == 'edit' %}
+            <div class="col-md-4">
+                <label class="form-label">离开时间</label>
+                <input type="datetime-local" name="v_outtime" class="form-control" value="{{ visitor.v_outtime if visitor and visitor.v_outtime else '' }}">
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+                <label class="form-label">权限状态</label>
+                <select name="v_status" class="form-select">
+                    <option value="1" {{ 'selected' if visitor and visitor.v_status==1 }}>在访</option>
+                    <option value="0" {{ 'selected' if visitor and visitor.v_status==0 }}>已离开</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-warning"><i class="bi bi-check-lg"></i> {{ '保存' if action=='edit' else '登记访客' }}</button>
+                <a href="{{ url_for('visitor_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}宿管信息管理{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-person-badge text-primary"></i> 宿管信息管理</h2>
+        <p class="page-subtitle">管理宿舍管理员信息，共 {{ pg.total }} 条记录</p>
+    </div>
+    <a href="{{ url_for('admin_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 添加宿管</a>
+</div>
+
+<div class="card table-card">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>工号</th><th>姓名</th><th>性别</th><th>电话</th><th>身份证号</th><th>登录账号</th><th>录入时间</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            {% for a in pg.rows %}
+            <tr>
+                <td><strong>{{ a.st_id }}</strong></td>
+                <td>{{ a.st_name }}</td>
+                <td>{{ a.st_sex }}</td>
+                <td>{{ a.st_phone }}</td>
+                <td><small>{{ a.st_idcard }}</small></td>
+                <td><code>{{ a.st_account }}</code></td>
+                <td><small>{{ a.st_createtime }}</small></td>
+                <td>
+                    {% if a.st_status == 1 %}<span class="status-badge bg-success bg-opacity-10 text-success">在职</span>
+                    {% else %}<span class="status-badge bg-secondary bg-opacity-10 text-secondary">离职</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('admin_edit', st_id=a.st_id) }}" class="btn btn-sm btn-outline-primary btn-action">编辑</a>
+                    <form action="{{ url_for('admin_delete', st_id=a.st_id) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('确定删除宿管 {{ a.st_name }} 吗？')">
+                        <button class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">暂无宿管数据</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

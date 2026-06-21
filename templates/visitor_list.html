@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}访客管理{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-person-plus text-warning"></i> 访客管理</h2>
+        <p class="page-subtitle">管理所有访客登记和进出，共 {{ pg.total }} 条记录</p>
+    </div>
+    <a href="{{ url_for('visitor_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 登记访客</a>
+</div>
+
+<div class="card table-card">
+    <div class="card-body pb-0">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" name="search" class="form-control" placeholder="搜索访客姓名、编号、被访学生..." value="{{ search }}">
+                </div>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">搜索</button>
+                <a href="{{ url_for('visitor_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>访客编号</th><th>访客姓名</th><th>联系电话</th><th>被访学生</th><th>来访事由</th><th>进入时间</th><th>离开时间</th><th>状态</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            {% for v in pg.rows %}
+            <tr>
+                <td><strong>{{ v.v_id }}</strong></td>
+                <td>{{ v.v_name }}</td>
+                <td>{{ v.v_phone }}</td>
+                <td>{{ v.s_name or v.s_id }}</td>
+                <td><small>{{ v.v_purpose[:20] }}{% if v.v_purpose|length > 20 %}...{% endif %}</small></td>
+                <td><small>{{ v.v_intime }}</small></td>
+                <td><small>{{ v.v_outtime or '--' }}</small></td>
+                <td>
+                    {% if v.v_status == 1 %}<span class="status-badge bg-warning bg-opacity-10 text-warning">在访</span>
+                    {% else %}<span class="status-badge bg-secondary bg-opacity-10 text-secondary">已离开</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('visitor_edit', v_id=v.v_id) }}" class="btn btn-sm btn-outline-primary btn-action">编辑</a>
+                    {% if v.v_status == 1 %}
+                    <form action="{{ url_for('visitor_checkout', v_id=v.v_id) }}" method="POST" style="display:inline">
+                        <button class="btn btn-sm btn-outline-warning btn-action">签退</button>
+                    </form>
+                    {% endif %}
+                    <form action="{{ url_for('visitor_delete', v_id=v.v_id) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('确定删除访客 {{ v.v_name }} 吗？')">
+                        <button class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">暂无访客数据</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

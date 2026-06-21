@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}报警记录管理{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-exclamation-triangle-fill text-danger"></i> 报警记录管理</h2>
+        <p class="page-subtitle">管理所有门禁报警事件，共 {{ pg.total }} 条记录</p>
+    </div>
+    <a href="{{ url_for('alarm_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 添加报警</a>
+</div>
+
+<div class="card table-card">
+    <div class="card-body pb-0">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="搜索报警类型、人员编号..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="level" class="form-select">
+                    <option value="">全部级别</option>
+                    <option value="1" {{ 'selected' if level_filter=='1' }}>1级-低</option>
+                    <option value="2" {{ 'selected' if level_filter=='2' }}>2级-中</option>
+                    <option value="3" {{ 'selected' if level_filter=='3' }}>3级-高</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="handle" class="form-select">
+                    <option value="">全部状态</option>
+                    <option value="0" {{ 'selected' if handle_filter=='0' }}>未处理</option>
+                    <option value="1" {{ 'selected' if handle_filter=='1' }}>已处理</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">筛选</button>
+                <a href="{{ url_for('alarm_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>ID</th><th>设备</th><th>关联人员</th><th>报警类型</th><th>级别</th><th>报警时间</th><th>处理状态</th><th>处理人</th><th>操作</th>
+            </tr></thead>
+            <tbody>
+            {% for a in pg.rows %}
+            <tr class="{{ 'table-danger' if a.a_handle==0 and a.a_level>=2 }}">
+                <td><small>{{ a.a_id }}</small></td>
+                <td>{{ a.d_name or a.d_id }}</td>
+                <td>{{ a.u_id }}</td>
+                <td><span class="badge bg-danger">{{ a.a_type }}</span></td>
+                <td>
+                    {% if a.a_level == 1 %}<span class="badge bg-warning text-dark">低</span>
+                    {% elif a.a_level == 2 %}<span class="badge text-white" style="background:#fd7e14">中</span>
+                    {% else %}<span class="badge bg-danger">高</span>
+                    {% endif %}
+                </td>
+                <td><small>{{ a.a_time }}</small></td>
+                <td>
+                    {% if a.a_handle == 0 %}<span class="status-badge bg-danger bg-opacity-10 text-danger">未处理</span>
+                    {% else %}<span class="status-badge bg-success bg-opacity-10 text-success">已处理</span>
+                    {% endif %}
+                </td>
+                <td>{{ a.handler_name or '--' }}</td>
+                <td>
+                    <a href="{{ url_for('alarm_edit', a_id=a.a_id) }}" class="btn btn-sm btn-outline-primary btn-action">编辑</a>
+                    {% if a.a_handle == 0 %}
+                    <button class="btn btn-sm btn-outline-success btn-action"
+                            data-bs-toggle="modal" data-bs-target="#handleModal{{ a.a_id }}">处理</button>
+                    <!-- Handle Modal -->
+                    <div class="modal fade" id="handleModal{{ a.a_id }}" tabindex="-1">
+                        <div class="modal-dialog modal-sm">
+                            <div class="modal-content">
+                                <div class="modal-header"><h6 class="modal-title">处理报警 #{{ a.a_id }}</h6>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form action="{{ url_for('alarm_handle', a_id=a.a_id) }}" method="POST">
+                                    <div class="modal-body">
+                                        <label class="form-label">处理人</label>
+                                        <select name="deal_stid" class="form-select" required>
+                                            {% for ad in admins %}
+                                            <option value="{{ ad.st_id }}">{{ ad.st_name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="submit" class="btn btn-success btn-sm">确认处理</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <form action="{{ url_for('alarm_delete', a_id=a.a_id) }}" method="POST" style="display:inline"
+                          onsubmit="return confirm('确定删除报警 #{{ a.a_id }} 吗？')">
+                        <button class="btn btn-sm btn-outline-danger btn-action">删除</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="9" class="text-center text-muted py-4">✅ 无报警记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

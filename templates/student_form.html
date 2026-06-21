@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if action=='edit' else '添加' }}学生 - 宿舍门禁管理{% endblock %}
+{% block content %}
+
+<div class="mb-3">
+    <a href="{{ url_for('student_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回列表</a>
+</div>
+<h2 class="page-title"><i class="bi bi-{{ 'pencil' if action=='edit' else 'plus-circle' }} text-primary"></i>
+    {{ '编辑学生信息' if action=='edit' else '添加新学生' }}</h2>
+<p class="page-subtitle mb-4">{{ '修改学生信息表单' if action=='edit' else '录入新学生基本信息' }}</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">学号 <span class="text-danger">*</span></label>
+                <input type="text" name="s_id" class="form-control" required
+                       value="{{ student.s_id if student else '' }}" {{ 'readonly' if action=='edit' }}>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">姓名 <span class="text-danger">*</span></label>
+                <input type="text" name="s_name" class="form-control" required value="{{ student.s_name if student else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">性别</label>
+                <select name="s_sex" class="form-select">
+                    <option value="男" {{ 'selected' if student and student.s_sex=='男' }}>男</option>
+                    <option value="女" {{ 'selected' if student and student.s_sex=='女' }}>女</option>
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">学院 <span class="text-danger">*</span></label>
+                <input type="text" name="s_college" class="form-control" required value="{{ student.s_college if student else '' }}">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">专业 <span class="text-danger">*</span></label>
+                <input type="text" name="s_major" class="form-control" required value="{{ student.s_major if student else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">联系电话 <span class="text-danger">*</span></label>
+                <input type="text" name="s_phone" class="form-control" required maxlength="11"
+                       value="{{ student.s_phone if student else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">身份证号</label>
+                <input type="text" name="s_idcard" class="form-control" maxlength="18"
+                       value="{{ student.s_idcard if student else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">宿舍分配 <span class="text-danger">*</span></label>
+                <select name="r_id" class="form-select" required>
+                    <option value="">-- 请选择宿舍 --</option>
+                    {% for d in dormitories %}
+                    <option value="{{ d.r_id }}" {{ 'selected' if student and student.r_id==d.r_id }}>{{ d.r_num }} ({{ d.r_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">状态</label>
+                <select name="s_status" class="form-select">
+                    <option value="1" {{ 'selected' if student and student.s_status==1 }}>在住</option>
+                    <option value="0" {{ 'selected' if student and student.s_status==0 }}>离校</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg"></i> {{ '保存修改' if action=='edit' else '添加学生' }}
+                </button>
+                <a href="{{ url_for('student_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+ngrok.exe
+ngrok.zip
+ngrok.log
+.env
+*.lnk

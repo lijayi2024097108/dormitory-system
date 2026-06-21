@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ '编辑' if action=='edit' else '添加' }}设备{% endblock %}
+{% block content %}
+
+<div class="mb-3"><a href="{{ url_for('device_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回</a></div>
+<h2 class="page-title"><i class="bi bi-{{ 'pencil' if action=='edit' else 'plus-circle' }} text-primary"></i>
+    {{ '编辑门禁设备' if action=='edit' else '添加新设备' }}</h2>
+<p class="page-subtitle mb-4">{{ '修改设备配置信息' if action=='edit' else '录入新的门禁设备' }}</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">设备编号 <span class="text-danger">*</span></label>
+                <input type="text" name="d_id" class="form-control" required
+                       value="{{ device.d_id if device else '' }}" {{ 'readonly' if action=='edit' }}>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">设备名称 <span class="text-danger">*</span></label>
+                <input type="text" name="d_name" class="form-control" required value="{{ device.d_name if device else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">所属楼栋 <span class="text-danger">*</span></label>
+                <select name="b_id" class="form-select" required>
+                    {% for b in buildings %}
+                    <option value="{{ b.b_id }}" {{ 'selected' if device and device.b_id==b.b_id }}>{{ b.b_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">安装位置 <span class="text-danger">*</span></label>
+                <input type="text" name="d_location" class="form-control" required value="{{ device.d_location if device else '' }}">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">设备类型 <span class="text-danger">*</span></label>
+                <select name="d_type" class="form-select" required>
+                    {% for t in ['闸机','读卡器','人脸识别','梯控','门禁控制器'] %}
+                    <option value="{{ t }}" {{ 'selected' if device and device.d_type==t }}>{{ t }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">状态</label>
+                <select name="d_status" class="form-select">
+                    <option value="1" {{ 'selected' if device and device.d_status==1 }}>正常</option>
+                    <option value="0" {{ 'selected' if device and device.d_status==0 }}>故障</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> {{ '保存' if action=='edit' else '添加' }}</button>
+                <a href="{{ url_for('device_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

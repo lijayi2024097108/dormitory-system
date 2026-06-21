@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}通行记录{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <h2 class="page-title"><i class="bi bi-clock-history text-info"></i> 通行记录</h2>
+        <p class="page-subtitle">查看所有门禁通行记录，共 {{ pg.total }} 条</p>
+    </div>
+    <a href="{{ url_for('access_record_add') }}" class="btn btn-primary"><i class="bi bi-plus-lg"></i> 模拟刷卡</a>
+</div>
+
+<div class="card table-card">
+    <div class="card-body pb-0">
+        <form method="GET" class="row g-2 mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="搜索人员编号、设备名称..." value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="u_type" class="form-select">
+                    <option value="">全部类型</option>
+                    <option value="student" {{ 'selected' if u_type_filter=='student' }}>学生</option>
+                    <option value="visitor" {{ 'selected' if u_type_filter=='visitor' }}>访客</option>
+                    <option value="admin" {{ 'selected' if u_type_filter=='admin' }}>宿管</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="inout" class="form-select">
+                    <option value="">全部方向</option>
+                    <option value="进" {{ 'selected' if inout_filter=='进' }}>进</option>
+                    <option value="出" {{ 'selected' if inout_filter=='出' }}>出</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-outline-primary">筛选</button>
+                <a href="{{ url_for('access_record_list') }}" class="btn btn-outline-secondary">重置</a>
+            </div>
+        </form>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead class="table-light"><tr>
+                <th>记录ID</th><th>人员编号</th><th>人员类型</th><th>设备</th><th>通行时间</th><th>进出</th><th>状态</th>
+            </tr></thead>
+            <tbody>
+            {% for r in pg.rows %}
+            <tr>
+                <td><small>{{ r.rec_id }}</small></td>
+                <td><strong>{{ r.u_id }}</strong></td>
+                <td><span class="badge bg-secondary">{{ r.u_type }}</span></td>
+                <td>{{ r.d_name or r.d_id }}</td>
+                <td><small>{{ r.rec_time }}</small></td>
+                <td>
+                    <span class="badge {{ 'bg-success' if r.rec_inout=='进' else 'bg-warning text-dark' }}">
+                        {{ r.rec_inout }}
+                    </span>
+                </td>
+                <td>
+                    {% if r.rec_state == 1 %}<span class="text-success">✓ 正常</span>
+                    {% else %}<span class="text-danger">✗ 异常</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr><td colspan="7" class="text-center text-muted py-4">暂无通行记录</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% include '_pagination.html' %}
+</div>
+{% endblock %}

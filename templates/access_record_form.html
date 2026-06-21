@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}模拟刷卡通行{% endblock %}
+{% block content %}
+
+<div class="mb-3"><a href="{{ url_for('access_record_list') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i> 返回</a></div>
+<h2 class="page-title"><i class="bi bi-plus-circle text-info"></i> 模拟刷卡通行</h2>
+<p class="page-subtitle mb-4">模拟一次门禁刷卡/刷脸进出事件</p>
+
+<div class="card table-card">
+    <div class="card-body">
+        <form method="POST" class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">人员编号 <span class="text-danger">*</span></label>
+                <input type="text" name="u_id" class="form-control" required placeholder="学号/访客编号/宿管工号">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">人员类型 <span class="text-danger">*</span></label>
+                <select name="u_type" class="form-select" required>
+                    <option value="student">学生</option>
+                    <option value="visitor">访客</option>
+                    <option value="admin">宿管</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">通行设备 <span class="text-danger">*</span></label>
+                <select name="d_id" class="form-select" required>
+                    {% for d in devices %}
+                    <option value="{{ d.d_id }}">{{ d.d_name }} ({{ d.d_id }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">进出方向 <span class="text-danger">*</span></label>
+                <select name="rec_inout" class="form-select" required>
+                    <option value="进">进</option>
+                    <option value="出">出</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">通行状态</label>
+                <select name="rec_state" class="form-select">
+                    <option value="1">正常通行</option>
+                    <option value="0">异常通行</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary btn-lg"><i class="bi bi-check-lg"></i> 确认刷卡</button>
+                <a href="{{ url_for('access_record_list') }}" class="btn btn-outline-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
